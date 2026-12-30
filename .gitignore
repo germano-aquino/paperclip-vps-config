@@ -1,0 +1,16 @@
+# segredos
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+# código do Paperclip
+app/
+# dados, cópias e coisas grandes
+workspaces/
+backup/
+import/
+referencias/
+*.dump
+*.tar.gz

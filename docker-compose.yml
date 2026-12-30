@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    command: postgres -c shared_buffers=128MB -c max_connections=100 -c work_mem=2MB
+    environment:
+      POSTGRES_DB: paperclip
+      POSTGRES_USER: paperclip
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperclip"]
+      interval: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+    # sem "ports": o banco só existe na rede interna do Docker
+
+  paperclip:
+    image: paperclip-paperclip:latest   # imagem enviada do seu computador (sem build na VPS)
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3100:3100"   # NUNCA "3100:3100" (o Docker passa por cima do UFW)
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3100
+      PAPERCLIP_HOME: /paperclip
+      DATABASE_URL: postgres://paperclip:${POSTGRES_PASSWORD}@db:5432/paperclip
+      PAPERCLIP_DEPLOYMENT_MODE: authenticated
+      PAPERCLIP_DEPLOYMENT_EXPOSURE: private
+      PAPERCLIP_ALLOWED_HOSTNAMES: falka.taile12c03.ts.net
+      PAPERCLIP_AUTH_DISABLE_SIGN_UP: "true"   # mude para "true" depois de criar sua conta (Passo 8)
+      PAPERCLIP_ENABLE_COMPANY_DELETION: "false"
+      PAPERCLIP_SECRETS_STRICT_MODE: "true"
+      PAPERCLIP_SECRETS_PROVIDER: local_encrypted
+      PAPERCLIP_API_URL: http://127.0.0.1:3100
+      HEARTBEAT_SCHEDULER_INTERVAL_MS: "60000"
+      GIT_CONFIG_GLOBAL: /paperclip/.gitconfig
+      GITHUB_APP_ID: "6456678"
+      GITHUB_APP_INSTALLATION_ID: "199527996"
+      GITHUB_APP_KEY_FILE: /run/secrets/github-app.pem
+    volumes:
+      - paperclip-data:/paperclip
+      - ./workspaces:/workspaces   # única pasta da VPS que os agentes enxergam
+      - ./referencias:/workspaces/referencias:ro
+      - ./git-hooks:/etc/git-hooks:ro
+      - ./secrets/github-app.pem:/run/secrets/github-app.pem:ro
+      - ./bin/gh-app-token.sh:/usr/local/bin/gh-app-token:ro
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 1500m
+          cpus: "1"
+
+volumes:
+  pgdata:
+  paperclip-data:
