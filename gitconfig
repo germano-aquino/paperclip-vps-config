@@ -1,0 +1,9 @@
+[credential "https://github.com"]
+	helper = "!/usr/local/bin/gh-app-token git"
+[core]
+	hooksPath = /etc/git-hooks
+[user]
+	name = eunos-agentes[bot]
+	email = 6456678+eunos-agentes[bot]@users.noreply.github.com
+[safe]
+	directory = *
