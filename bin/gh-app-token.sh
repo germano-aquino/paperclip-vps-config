@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # gh-app-token — imprime um token de instalação do GitHub App (válido por 1 hora).
 #
-# Lê do ambiente:
+# Lê do ambiente ou, se faltar, de /etc/gh-app.conf:
 #   GITHUB_APP_ID               ID do app
 #   GITHUB_APP_INSTALLATION_ID  ID da instalação no repositório
 #   GITHUB_APP_KEY_FILE         caminho da private key (.pem), montada só leitura
@@ -11,6 +11,14 @@
 #   gh-app-token git        -> modo "credential helper" do git
 
 set -euo pipefail
+
+# Os agentes do Paperclip rodam com ambiente limpo: se as variáveis não
+# vierem do ambiente, lê do arquivo de configuração (montado só leitura).
+CONF_FILE="${GITHUB_APP_CONF:-/etc/gh-app.conf}"
+if [[ -z "${GITHUB_APP_ID:-}" || -z "${GITHUB_APP_INSTALLATION_ID:-}" || -z "${GITHUB_APP_KEY_FILE:-}" ]] && [[ -r "$CONF_FILE" ]]; then
+  # shellcheck disable=SC1090
+  . "$CONF_FILE"
+fi
 
 : "${GITHUB_APP_ID:?defina GITHUB_APP_ID}"
 : "${GITHUB_APP_INSTALLATION_ID:?defina GITHUB_APP_INSTALLATION_ID}"
