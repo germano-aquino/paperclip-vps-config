@@ -20,13 +20,13 @@ services:
     # sem "ports": o banco só existe na rede interna do Docker
 
   paperclip:
-    image: paperclip-paperclip:latest   # imagem enviada do seu computador (sem build na VPS)
+    image: paperclip-paperclip:latest # imagem enviada do seu computador (sem build na VPS)
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "127.0.0.1:3100:3100"   # NUNCA "3100:3100" (o Docker passa por cima do UFW)
+      - "127.0.0.1:3100:3100" # NUNCA "3100:3100" (o Docker passa por cima do UFW)
     env_file: .env
     environment:
       HOST: 0.0.0.0
@@ -36,7 +36,7 @@ services:
       PAPERCLIP_DEPLOYMENT_MODE: authenticated
       PAPERCLIP_DEPLOYMENT_EXPOSURE: private
       PAPERCLIP_ALLOWED_HOSTNAMES: falka.taile12c03.ts.net
-      PAPERCLIP_AUTH_DISABLE_SIGN_UP: "true"   # mude para "true" depois de criar sua conta (Passo 8)
+      PAPERCLIP_AUTH_DISABLE_SIGN_UP: "true" # mude para "true" depois de criar sua conta (Passo 8)
       PAPERCLIP_ENABLE_COMPANY_DELETION: "false"
       PAPERCLIP_SECRETS_STRICT_MODE: "true"
       PAPERCLIP_SECRETS_PROVIDER: local_encrypted
@@ -48,11 +48,13 @@ services:
       GITHUB_APP_KEY_FILE: /run/secrets/github-app.pem
     volumes:
       - paperclip-data:/paperclip
-      - ./workspaces:/workspaces   # única pasta da VPS que os agentes enxergam
+      - ./workspaces:/workspaces # única pasta da VPS que os agentes enxergam
       - ./referencias:/workspaces/referencias:ro
       - ./git-hooks:/etc/git-hooks:ro
       - ./secrets/github-app.pem:/run/secrets/github-app.pem:ro
       - ./bin/gh-app-token.sh:/usr/local/bin/gh-app-token:ro
+      - ./gh-app.conf:/etc/gh-app.conf:ro
+      - ./gitconfig:/etc/gitconfig:ro
     security_opt:
       - no-new-privileges:true
     deploy:
