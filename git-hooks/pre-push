@@ -1,7 +1,7 @@
 #!/bin/sh
 # bloqueia push direto no main/master; o trabalho dos agentes vai por branch + PR
 while read lref lsha rref rsha; do
-  case "$rref" in refs/heads/main|refs/heads/master)
+   case "$rref" in refs/heads/main|refs/heads/master|refs/heads/homolog)
     echo "Push direto para $rref bloqueado: use uma branch agent/* e abra um PR." >&2; exit 1;;
   esac
 done
